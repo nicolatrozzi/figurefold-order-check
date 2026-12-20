@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Figurefold | Order check</title>
+<style>
+:root{--paper:#f6f5ef;--ink:#191e1c;--muted:#555951;--rule:#d0d1c5;--gold:#f2ddb2;--tint:#d9e7de;--green:#184b3a;--panel:#fffefa;color-scheme:light;font:18px/1.35 "Times New Roman",Times,serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}body{margin:0}h1,h2,h3,p{margin:0}h1,h2,h3,th,legend,summary{color:black;font-weight:normal}
+main,header,footer{max-width:1104px;padding:0 32px;margin:auto}
+header,footer,.row,.left,.nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.row{justify-content:space-between}
+header{padding-top:22px;padding-bottom:17px}
+header .left{font-size:27px;color:black;letter-spacing:-1.2px;gap:8px}
+h1{font-size:clamp(39px,5.8vw,61px);letter-spacing:-.05em;line-height:1.07}
+h2{font-size:27px;letter-spacing:-.03em}h3{font-size:22px;letter-spacing:-.015em}
+p{max-width:68ch}button,select,input,textarea{font:inherit}
+button,select,input,textarea{border:1px solid #94978c;border-radius:5px;background:var(--panel);color:var(--ink);min-height:42px;padding:7px 14px;max-width:100%}
+button,summary,select{cursor:pointer}button{font-size:17px;line-height:1.25}button:disabled{opacity:.48;cursor:default}
+button:not(:disabled):hover{background:#eaece3}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #997022;outline-offset:2px}
+button.primary{color:white;background:var(--green);border-color:var(--green)}button.primary:hover:not(:disabled){background:#0f3428}
+button.plain{background:none;border-color:transparent;text-decoration:underline;text-underline-offset:3px;padding:4px 6px}
+.hint,.file,small,footer{font-size:16px;color:var(--muted)}
+.intro{border-top:1.3px solid var(--ink);padding:27px 0 23px;align-items:flex-end}
+.intro p{margin-top:8px;font-size:19px;max-width:580px}
+.file{align-self:flex-start;max-width:100%;overflow-wrap:anywhere;padding-top:10px;display:flex;gap:7px;align-items:center}
+.file::before{content:"";display:inline-block;flex:none;width:9px;height:9px;background:var(--green);border-radius:50%}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr 1.25fr;background:var(--panel);border:1px solid var(--rule);border-radius:9px;overflow:hidden}
+.stat{padding:17px 20px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;border-right:1px solid var(--rule)}
+.stat:last-child{border-right:0}.stat b{font-weight:normal;color:black;font-size:35px;line-height:1}.stat span{font-size:17px}
+.stat.hold{background:#f8edd7}.stat.resolved{background:#e7f0e8}.stat#sums{gap:0}
+#totals{max-height:110px;overflow:auto}#totals div{text-align:right;font-variant-numeric:tabular-nums;display:flex;justify-content:space-between;gap:8px;font-size:19px;line-height:1.3}
+#totals em{font-size:16px;align-self:center}
+#hintBox{margin:18px 0;display:flex;gap:20px;padding:15px 18px;align-items:center;background:#e6e9de;border-left:3.5px solid #517561;justify-content:space-between}
+#hintBox p{font-size:17px}#hintBox strong{font-weight:normal;color:black;font-size:18px;display:block;margin-bottom:3px}
+#hintBox button{flex:none}#notice{margin:14px 0;min-height:26px;overflow-wrap:anywhere}
+#view{padding:10px 0 6px}#view .left{gap:3px}
+.nav{gap:1px;border-bottom:1px solid #b4b7ad;margin-top:8px;flex-wrap:nowrap}
+.nav button{display:inline-flex;align-items:center;justify-content:center;background:transparent;padding:10px 13px;border:0;border-radius:0;border-bottom:3px solid transparent;font-size:17px}
+.nav button[aria-pressed=true]{border-color:var(--green);color:var(--green);font-weight:bold}
+#search{width:186px;font-size:16px}
+#grid{margin:4px 0 15px}
+table{width:100%;border-collapse:collapse;font-size:17px;text-align:left}
+th{font-size:16px;padding:10px 8px;text-align:left}td{padding:10px 8px;vertical-align:middle;border-top:1px solid #dedfd5;overflow-wrap:anywhere;max-width:225px}
+tr.review{background:#fffaf0}tbody tr:last-child td{border-bottom:1px solid var(--rule)}
+.money,.num{text-align:right;font-variant-numeric:tabular-nums}
+.num{font-size:15px;color:var(--muted)}
+.reason{line-height:1.15;font-size:16px} .reason small{font-size:14px;margin-top:4px;display:block}
+.actions{text-align:right;width:92px}td button{border-color:var(--rule);font-size:16px;min-height:35px;padding:6px 10px}
+td .tag{border-left:2px solid #a26a20;padding-left:8px;display:block}
+td .money{font-variant-numeric:tabular-nums} .empty{text-align:center;padding:36px 8px}
+#bottom{border-top:1px solid var(--rule);padding:21px 0 20px}
+#bottom p{max-width:54ch} #bottom .left{gap:8px}
+details{padding:15px 0;border-top:1px solid var(--rule)}details p{max-width:86ch;font-size:16px;margin-top:9px}
+footer{padding-top:16px;padding-bottom:30px;border-top:1px solid var(--rule)}
+dialog{color:var(--ink);background:var(--panel);width:min(575px,96%);max-height:94dvh;padding:22px;border:1px solid var(--rule);border-radius:10px;box-shadow:0 12px 50px #001e1b30}
+dialog::backdrop{background:#14342d63}dialog h2{font-size:28px}
+dialog p,.warn{font-size:17px;margin:10px 0;overflow-wrap:anywhere}dialog .row{gap:8px}
+dialog label{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:16px;overflow-wrap:anywhere}
+dialog .left{gap:8px}dialog button{font-size:16px}dialog input,dialog select,dialog textarea{width:100%;font-size:17px;min-width:0}dialog input,textarea,select{padding:8px;background:#fff}
+#editBody,#selects{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#editBody label:nth-child(3),#selects label:nth-child(3){grid-column:span 2}
+#original,#related section,#recordInfo{font-size:16px;padding:10px 12px;background:#f1f1e9;overflow-wrap:anywhere}
+#related section{margin:6px 0}#related{max-height:195px;overflow:auto}#related .row{font-size:16px}
+.warn{color:#883409} .space{margin:12px 0}#inputText{resize:vertical;line-height:1.2}
+input[type=file]{padding:5px}
+#pagination{justify-content:center;margin-bottom:15px}
+[hidden]{display:none!important}
+@media(max-width:840px){
+ main,header,footer{padding-left:18px;padding-right:18px}
+ .intro{padding:18px 0;gap:6px}.file{padding-top:2px}
+ #hintBox{flex-wrap:wrap;gap:9px}
+ .stat{padding:15px 12px}.stats{grid-template-columns:1fr 1fr 1fr 1.6fr}
+ td,th{padding:8px 5px}td button{min-height:42px}#bottom .left{order:-1}
+}
+@media(max-width:680px){
+ :root{font-size:17px}header{padding-top:12px;padding-bottom:10px}
+ header button{font-size:16px;min-height:43px}
+ header .left{font-size:24px}h2{font-size:25px}
+ .intro p{font-size:17px;margin-top:6px}
+ #view{gap:5px;padding-top:0} #view .left{flex:1;justify-content:flex-end}
+ .file{font-size:15px}.stats{grid-template-columns:1fr 1fr 1fr}
+ .stat{padding:11px 12px;gap:6px}.stat span{font-size:16px}.stat b{font-size:29px}
+ .stat:nth-child(3){border-right:0}
+ #sums{grid-column:1/-1;border-top:1px solid var(--rule);display:flex;flex-direction:row;align-items:center;gap:10px}
+ #totals div{font-size:17px;gap:15px}
+ #hintBox{padding:11px 13px;margin:13px 0 5px}#hintBox p{font-size:16px}#hintBox strong{font-size:17px}
+ #hintBox button{min-height:43px;width:100%}
+ .nav{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+ .nav button{font-size:16px;padding:7px 2px;min-height:44px}
+ #search{width:100%;min-width:0;max-width:180px}
+ .searchbar{justify-content:space-between;margin-top:7px}
+ #grid{margin-top:0}table,tbody,td{display:block;max-width:none}
+ th,thead{position:absolute;width:1px;height:1px;padding:0;clip-path:inset(100%);overflow:hidden}
+ tr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;border-bottom:1px solid var(--rule);padding:12px 7px}
+ tbody tr:last-child td,td{border:0;padding:0}
+ .num{display:none}.key{font-size:15px}.product{grid-column:1;grid-row:2}
+ .money{grid-row:1;grid-column:2;align-self:center}.reason{grid-row:3;grid-column:1;align-self:center}
+ .actions{grid-area:2/2/4/3;align-self:center;justify-self:end;width:auto}
+ .reason small{display:none}.actions button{min-height:44px}
+ #bottom .left{width:100%;display:grid;grid-template-columns:1fr 1fr}#bottom .left button{font-size:16px;padding:9px 5px;min-height:45px}
+ #bottom p{font-size:15px}button{min-height:44px}dialog{padding:15px}
+ dialog .row{gap:5px}
+}
+@media(max-width:375px){
+ main,header,footer{padding-left:12px;padding-right:12px}
+ #view{display:block}#view .left{justify-content:space-between}#search{max-width:63%}
+ .stat{padding:9px 7px}
+ .nav button{font-size:15.5px}
+ .actions button{padding:6px}
+}
+</style></head>
+<body>
+<header><div class="left"><svg width="29" height="32" viewBox="0 0 29 32" fill="none" aria-hidden="true"><path d="M1 2H28L19 11H10V29L1 20Z" fill="#204a39"/><path d="M12 13H27L19 21H12Z" fill="#a98448"/><path d="M1 2L10 11" stroke="#fffefa"/></svg>Figurefold</div><button id="importBtn">Open a CSV</button></header>
+<main>
+ <section class="row intro"><div><h1>Order check</h1><p>Check repeated order lines and unclear amounts before importing a sales file. Each currency stays separate.</p></div><span id="filename" class="file">Fictional stationery shop</span></section>
+ <noscript>This offline tool needs a browser with JavaScript enabled. The sample contains 14 records. Checking three receipts resolves five lines, leaving 12 for import and two copies set aside.</noscript>
+ <section aria-label="Import summary" class="stats">
+  <div class="stat"><span>Ready</span><b id="nready">9</b></div>
+  <div class="stat hold" id="held"><span>To check</span><b id="nreview">5</b></div>
+  <div class="stat"><span>Set aside</span><b id="nparked">0</b></div>
+  <div class="stat" id="sums"><span>Ready totals</span><div id="totals"></div></div>
+ </section>
+ <aside id="hintBox"><p><strong>Try the sample</strong>Two copies, two different prices and an ambiguous comma. Compare the three fictional receipts with the rows below.</p><button id="slips">View receipts</button></aside>
+ <p id="notice" role="status" aria-live="polite" class="hint"></p>
+ <section id="view" class="row">
+  <h2>Order lines</h2><div class="left"><input type="search" id="search" placeholder="Find an order or item" aria-label="Find an order or item"><button id="undo" class="plain" disabled>Undo</button></div>
+ </section>
+ <nav class="nav" aria-label="Show order lines">
+  <button data-filter="review" aria-pressed="true">To check</button><button data-filter="ready" aria-pressed="false">Ready</button><button data-filter="parked" aria-pressed="false">Set aside</button><button data-filter="all" aria-pressed="false">All</button>
+ </nav>
+ <div id="grid"><table><thead><tr><th class="num">Row</th><th>Order / line</th><th>Item</th><th class="money">Amount</th><th>Check</th><th class="actions">Action</th></tr></thead><tbody id="list"></tbody></table>
+ <div id="empty" class="empty" hidden></div></div>
+ <div id="pagination" class="row"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></div>
+ <section id="bottom" class="row">
+  <p id="exportNote" class="hint"></p>
+  <div class="left"><button id="log">Save review log</button><button id="clean" class="primary">Save ready rows</button></div>
+ </section>
+ <details><summary>File format and checks</summary>
+  <p>Open a UTF-8 CSV or tab-separated file up to 2 MB with one header row, up to 5,000 lines of data and at most 50 columns. Choose your order, line, item, currency and signed line total columns. Each order and line pair must identify one sale line. Matching is case sensitive. Blank physical lines are skipped. Row numbers refer to records, counting the header as 1.</p>
+  <p>The five fields lose outer spaces. Currency codes become uppercase. Extra columns stay in the file and count when comparing duplicates. Use CHF, EUR, USD, GBP, CAD, AUD, NZD, SEK, NOK, DKK, PLN or CZK. The amount can be negative or zero. Use up to ten whole digits and two decimal places. A single comma or point followed by three digits always needs a check. A space or apostrophe can group thousands.</p>
+  <p>Exported files use UTF-8 with commas. Import identifier columns as text to keep leading zeros. Values that could be read as spreadsheet formulas receive a leading apostrophe on export, except validated amounts in the ready file. The log lists every input row alongside the current values, including lines set aside. Filters only change the screen.</p>
+ </details>
+ <details><summary>What happens to my data?</summary><p>This file runs locally. It has no server connection or tracking. It keeps changes in memory for this session. Closing or refreshing the page clears your work. Save the ready rows and review log first. Your source file is never overwritten.</p></details>
+</main>
+<footer><span>Figurefold &nbsp; / &nbsp; Offline CSV tool</span><button class="plain" id="restart">Reset sample</button></footer>
+<dialog id="evidence"><div class="row"><h2>Sample receipts</h2><button class="plain" data-close>Close</button></div>
+ <p>These are the three fictional records supplied by the shop.</p>
+ <section id="recordInfo"><p><b>00043 / 01</b><br>One pencil case, CHF 18.00. Set aside the second copy.</p><p><b>00044 / 01</b><br>The sketchbook sold for EUR 32.00. Set aside the EUR 23.00 record.</p><p><b>00045 / 01</b><br>100 sets at CHF 12.00 each. The line total is CHF 1,200.00.</p></section>
+ <p id="proofNote"></p><div class="row"><button data-close>Back to rows</button><button class="primary" id="apply">Apply sample receipts</button></div>
+</dialog>
+<dialog id="edit"><div class="row"><h2 id="editTitle">Order line</h2><button class="plain" data-close>Close</button></div><p id="editReason"></p>
+ <div id="original"></div><section id="related"></section>
+ <form id="editForm"><div id="editBody"></div><div class="row"><button id="park" type="button">Set aside</button><button type="submit" class="primary">Save changes</button></div></form>
+</dialog>
+<dialog id="upload"><div class="row"><h2>Open an order file</h2><button class="plain" data-close>Close</button></div>
+ <p>Choose a file or paste a table with headers. It stays in your browser. Opening it replaces the current session.</p>
+ <label>Choose a file<input type="file" id="pick" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain"></label>
+ <label class="space">Or paste data<textarea id="inputText" rows="5" placeholder="Order,Line,Item,Currency,Amount"></textarea></label>
+ <label>Separator<select id="separator"><option value="">Detect from header</option><option value=",">Comma</option><option value=";">Semicolon</option><option value="tab">Tab</option></select></label>
+ <div class="space"><button id="read">Check columns</button></div><div id="selects"></div>
+ <p id="importError" role="alert" class="warn"></p><div class="row"><span id="preview"></span><button id="openFile" class="primary" disabled>Use this file</button></div>
+</dialog>
+<dialog id="resetDialog"><h2>Reset to the sample?</h2><p>This clears your current session. Any files you have downloaded will stay on your device.</p><div class="row"><button data-close>Cancel</button><button id="reset" class="primary">Reset</button></div></dialog>
+<script>
+"use strict";
+const Check = (() => {
+ const fields=["Order","Line","Item","Currency","Amount"];
+ const demo=[
+ ["00042","01","A5 notebook","CHF","24,50"],
+ ["00042","02","Brass clip"," chf ","3.00"],
+ ["00043","01","Pencil case","CHF","18.00"],
+ ["00043","01","Pencil case","CHF","18.00"],
+ ["00044","01","Sketchbook","EUR","32,00"],
+ ["00044","01","Sketchbook","EUR","23,00"],
+ ["00045","01","100 writing sets","CHF","1,200"],
+ ["00046","01","Refill sample","CHF","0"],
+ ["00047","01","Return","EUR","-6.50"],
+ ["00048","01","Envelope, large","CHF","6.75"],
+ ["42","01","Label roll","CHF","5.40"],
+ ["00050","01","Wire tray","EUR","17.90"],
+ ["00051","01"," Seals ","eur","8.00"],
+ ["00052","01","40 desk pads","CHF","1’240.00"]
+ ];
+ const currencies=new Set(["CHF","EUR","USD","GBP","CAD","AUD","NZD","SEK","NOK","DKK","PLN","CZK"]);
+ const colnames=[
+ ["order","orderid","order_no","ordernumber","orderno","commande","ordine","bestellnummer"],
+ ["line","lineid","linenumber","lineno","orderline","riga","ligne","position"],
+ ["item","product","article","sku","description","articolo","name","produkt"],
+ ["currency","iso","currencycode","devise","valuta","währung"],
+ ["amount","linetotal","total","totalamount","montant","totale","betrag"]];
+ const id = value => value.trim().toLowerCase().replace(/[ _.-]/g,"");
+ function mapping(head){
+  return colnames.map(list=>{
+   const found=head.map((label,i)=>list.map(id).includes(id(label))?i:-1).filter(i=>i>=0);
+   return found.length===1?found[0]:-1;
+  })
+ }
+ function parse(src,delimiter){
+  if(typeof src!=="string" || src.length>2_000_000) throw Error("Use a text export up to 2 MB.");
+  src=src.replace(/^\uFEFF/,"");
+  if(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(src)) throw Error("Use UTF-8 text without control characters.");
+  if(!delimiter){
+   const counts=new Map([[",",0],[";",0],["\t",0]]);
+   let quoted=false;
+   for(const ch of src){
+    if(ch==='"') quoted=!quoted;
+    else if(!quoted && (ch==="\n" || ch==="\r")) break;
+    else if(!quoted && counts.has(ch)) counts.set(ch,counts.get(ch)+1);
+   }
+   const list=Array.from(counts).sort((a,b)=>b[1]-a[1]);
+   if(!list[0][1] || list[0][1]===list[1][1]) throw Error("Select a separator, then check the header row.");
+   delimiter=list[0][0];
+  }
+  const matrix=[];let row=[],buf="",quoted=false,closed=false,started=false;
+  const push=()=>{row.push(buf);buf="";closed=false;started=false;if(row.length>50) throw Error("Use up to 50 columns.");};
+  const finish=()=>{
+    if(!started&&!row.length) return;
+    push();
+    if(matrix.length && row.length!==matrix[0].length)throw Error("Record "+(matrix.length+1)+" has "+row.length+" fields. Check the separator or quotes.");
+    if(matrix.length>=5001)throw Error("Use up to 5,000 order lines.");
+    matrix.push(row);row=[];
+  };
+  for(let i=0;i<src.length;i++){
+   const c=src[i];
+   if(quoted){
+    if(c!=='"')buf+=c;
+    else if(src[i+1]==='"'){buf+='"';i++;}
+    else {quoted=false;closed=true;}
+   }else if(c===delimiter){push();}
+   else if(c==="\r"||c==="\n"){finish();if(c==="\r"&&src[i+1]==="\n")i++;}
+   else if(c==='"'&&!started){quoted=true;started=true;}
+   else if(c==='"'||closed)throw Error("Check the quotation marks in record "+(matrix.length+1)+".");
+   else {buf+=c;started=true;}
+  }
+  if(quoted)throw Error("The final quoted field is missing a closing quote.");
+  finish();
+  if(matrix.length<2 || matrix[0].length<5)throw Error("Include a header and at least one order line with all five fields.");
+  const head=matrix.shift();
+  if(head.some(h=>!h.trim()||h.length>110)||new Set(head.map(t=>t.trim().toLowerCase())).size!==head.length)
+    throw Error("Give every column a distinct heading of up to 110 characters.");
+  if(matrix.some(r=>r.some(c=>c.length>20000)))throw Error("Shorten cells over 20,000 characters.");
+  return {head,rows:matrix,map:mapping(head)};
+ }
+ function amount(value){
+  let v=value.trim();
+  if(!v)return {error:"Amount is missing"};
+  if(/^[+-]?\d+[.,]\d{3}$/.test(v))return {error:"Check the decimal separator"};
+  if(!/^-?(?:\d+|\d{1,3}(?:['’\u00a0\u202f ]\d{3})+|\d{1,3}(?:,\d{3})+\.\d{1,2}|\d{1,3}(?:\.\d{3})+,\d{1,2})(?:[.,]\d{1,2})?$/.test(v))return {error:"Check amount format"};
+  if(/,\d{3}\.\d{1,2}$/.test(v))v=v.replaceAll(",","");
+  else if(/\.\d{3},\d{1,2}$/.test(v))v=v.replaceAll(".","");
+  v=v.replace(/['’\u00a0\u202f ]/g,"").replace(",",".");
+  if(!/^-?\d+(?:\.\d{1,2})?$/.test(v))return {error:"Check amount format"};
+  const [whole,part=""]=v.replace(/^-/,"").split(".");
+  if(Number(whole)>9999999999)return {error:"Amount exceeds the limit"};
+  const cents=(Number(whole)*100+Number(part.padEnd(2,"0")))*(v[0]==="-"?-1:1);
+  return {cents:cents||0,text:decimal(cents)};
+ }
+ function decimal(cents){return (cents<0?"-":"")+Math.floor(Math.abs(cents)/100)+"."+String(Math.abs(cents)%100).padStart(2,"0");}
+ function make(head,rows,map){
+  if(map.length!==5||new Set(map).size!==5||map.some(i=>!Number.isInteger(i)||i<0||i>=head.length))throw Error("Choose a different column for each field.");
+  return {head:head.slice(),map:map.slice(),data:rows.map((row,i)=>({n:i+2,raw:row.slice(),current:row.slice(),parked:false}))};
+ }
+ function inspect(state){
+  const groups=new Map(), totals=new Map();
+  const records=state.data.map(r=>{
+   let [order,line,item,currency,rawAmount]=state.map.map(i=>r.current[i].trim());
+   currency=currency.toUpperCase();
+   const price=amount(rawAmount);
+   const problems=[];
+   if(!order)problems.push("Order is missing");
+   if(!line)problems.push("Line is missing");
+   if(!item)problems.push("Item is missing");
+   if(!currencies.has(currency))problems.push("Check currency");
+   if(price.error)problems.push(price.error);
+   if([order,line,item].some(t=>/[\r\n\t]/.test(t)))problems.push("Remove the line break or tab");
+   const normalized=[order,line,item,currency,price.text??rawAmount];
+   const ready=r.current.slice(); state.map.forEach((c,j)=>ready[c]=normalized[j]);
+   const key=JSON.stringify([order,line]);
+   const rec={...r,normalized,ready,key,problems,cents:price.cents,
+              changed:ready.some((v,i)=>v!==r.raw[i]),edited:r.current.some((v,i)=>v!==r.raw[i])};
+   if(!r.parked && order && line){
+     if(!groups.has(key))groups.set(key,[]);
+     groups.get(key).push(rec);
+   }
+   return rec;
+  });
+  for(const group of groups.values()){
+   if(group.length<2) continue;
+   const first=JSON.stringify(group[0].ready);
+   const identical=group.every(row=>JSON.stringify(row.ready)===first);
+   const message=identical?"Repeated line":"Conflicting lines";
+   const numbers=group.map(r=>r.n);
+   for(const r of group){r.problems.unshift(message);r.peers=numbers;}
+  }
+  const counts={ready:0,review:0,parked:0};
+  for(const r of records){
+   r.status=r.parked?"parked":r.problems.length?"review":"ready";
+   counts[r.status]++;
+   if(r.status==="ready"){
+     const c=r.normalized[3];
+     totals.set(c,(totals.get(c)??0)+r.cents);
+   }
+  }
+  return {records,counts,groups,totals};
+ }
+ function unsafe(value){return /^[\s\uFEFF\u200B-\u200F]*[=+\-@＝＋－＠]/u.test(value)||/^[\r\n\t]/.test(value);}
+ function csv(rows,numeric=-1){
+  const clean=(x,j,i)=>{
+   let s=String(x);
+   if(unsafe(s)&&!(i>0 && j===numeric && /^-?\d+\.\d{2}$/.test(s)))s="'"+s;
+   return '"'+s.replaceAll('"','""')+'"';
+  };
+  return "\uFEFF"+rows.map((r,i)=>r.map((x,j)=>clean(x,j,i)).join(",")).join("\r\n")+"\r\n";
+ }
+ function cleaned(state,report){return csv([state.head,...report.records.filter(r=>r.status==="ready").map(r=>r.ready)],state.map[4]);}
+ function journal(state,report){
+  return csv([["Input record","Decision","Reason","Edited by reviewer",...state.head.map(h=>"Input / "+h),...state.head.map(h=>"Current / "+h)],
+    ...report.records.map(r=>[r.n,r.status,r.parked?"Set aside by reviewer":r.problems.join(". ")||(r.changed?"Fields standardised":"Unchanged"),r.edited?"Yes":"No",...r.raw,...r.ready])]);
+ }
+ return {fields,demo,currencies,parse,mapping,make,inspect,amount,decimal,csv,cleaned,journal,unsafe};
+})();
+if(typeof module==="object"&&module.exports)module.exports=Check;
+
+(()=>{
+ const $=id=>document.getElementById(id);
+ const element=(tag,text="",cls="")=>{let el=document.createElement(tag);el.className=cls;el.textContent=text;return el};
+ const take=(id,fn)=>$(id).addEventListener("click",fn);
+ const money=n=>Check.decimal(n).replace(/\B(?=(\d{3})+(?!\d))/g,"’");
+ const label={parked:"Set aside",ready:"Ready",review:"To check"};
+ const sample=()=>Check.make(Check.fields,Check.demo,[0,1,2,3,4]);
+ let state=sample(),report,trial=true,history=[],view="review",page=0,entry,staged,sourceName="",revision=0;
+ const untouched=()=>trial&&state.data.every(r=>!r.parked&&r.current.every((v,i)=>v===r.raw[i]));
+ const reset=(s,demo,name)=>{
+  state=s;trial=demo;history=[];page=0;view=Check.inspect(s).counts.review?"review":"all";
+  $("search").value="";$("filename").textContent=name;$("restart").textContent=demo?"Reset sample":"Load sample";
+  $("hintBox").hidden=!demo;update();
+ };
+ function update(message){
+  report=Check.inspect(state);const {counts,totals}=report;
+  for(const k of Object.keys(counts))$("n"+k).textContent=String(counts[k]);
+  $("held").className="stat "+(counts.review?"hold":"resolved");
+  $("totals").replaceChildren();
+  for(const [currency,value] of Array.from(totals).sort()){
+    const cell=element("div");cell.append(element("em",currency),element("span",money(value)));$("totals").append(cell);
+  }
+  if(!totals.size)$("totals").textContent="No ready rows";
+  $("undo").disabled=history.length===0;
+  $("clean").disabled=counts.ready===0;
+  $("exportNote").textContent="The ready file contains "+counts.ready+" of "+state.data.length+" rows. The log keeps all rows, including those awaiting a decision.";
+  const hold=counts.review;
+  $("notice").textContent=message??(hold?hold+" rows need a decision. No rows have been removed.":"All active lines pass these checks.");
+  if(trial){
+    const applied=state.data[3].parked&&state.data[5].parked&&state.data[6].current[4]==="1200.00";
+    const tip=$("hintBox").querySelector("p");
+    tip.replaceChildren();
+    const top=untouched()?"Try the sample":!hold&&applied&&counts.parked===2?"Sample checked":"Fictional receipts";
+    const note=untouched()?"Two copies, two different prices and an ambiguous comma. Compare the three fictional receipts with the rows below.":!hold?"Check the ready lines or save the log to see what changed.":"Open the receipts before deciding which rows to keep.";
+    tip.append(element("strong",top),document.createTextNode(note));
+  }
+  draw();
+ }
+ function draw(){
+  const key=$("search").value.toLowerCase().trim();
+  const rows=report.records.filter(r=>(view==="all"||r.status===view)&&(!key||r.ready.concat(r.raw).some(s=>s.toLowerCase().includes(key))));
+  const pages=Math.ceil(rows.length/25);page=Math.max(0,Math.min(page,pages-1));
+  document.querySelectorAll("[data-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.filter===view)));
+  $("list").replaceChildren();$("empty").hidden=!!rows.length;
+  $("empty").textContent=key?"No rows match this search.":view==="review"?"No rows need a decision.":view==="parked"?"No rows are set aside.":"No ready rows.";
+  $("grid").querySelector("table").hidden=!rows.length;
+  const part=rows.slice(page*25,page*25+25);
+  for(const r of part){
+   const tr=element("tr","",r.status);
+   const [order,line,item,cur,unit]=r.normalized;
+   const num=element("td",String(r.n),"num");
+   const caption=element("td",(order||"Missing order")+" / "+(line||"Missing line"),"key");
+   const desc=element("td",item||"Missing item","product");
+   const val=element("td",cur+" "+(r.cents==null?(unit||"Missing amount"):money(r.cents)),"money");
+   const reason=element("td","","reason");
+   const msg=r.status==="review"?r.problems.join(". "):r.status==="parked"?"Set aside":r.edited?"Edited":r.changed?"Standardised":"Ready";
+   reason.append(element("span",msg,r.status==="review"?"tag":""));
+   if(r.peers)reason.append(element("small","Rows "+r.peers.slice(0,5).join(", ")+(r.peers.length>5?"…":"")));
+   const actions=element("td","","actions");const btn=element("button",r.parked?"Restore":r.status==="review"?"Review":"Edit");
+   btn.setAttribute("aria-label",btn.textContent+" row "+r.n);
+   btn.addEventListener("click",()=>{if(r.parked)park(r.n,false);else edit(r.n)});
+   actions.append(btn);tr.append(num,caption,desc,val,reason,actions);$("list").append(tr);
+  }
+  $("pagination").hidden=pages<2;$("prev").disabled=page===0;$("next").disabled=page+1>=pages;$("page").textContent=(page+1)+" / "+pages;
+ }
+ function apply(changes,text){
+   const old=changes.map(([n])=>({n,current:state.data[n-2].current.slice(),parked:state.data[n-2].parked}));
+   for(const [n,attrs] of changes)Object.assign(state.data[n-2],attrs);
+   history.push(old);if(history.length>50)history.shift();
+   if(view==="review"&&Check.inspect(state).counts.review===0)view="ready";
+   if(view==="parked"&&!state.data.some(r=>r.parked))view="all";
+   update(text);
+ }
+ function park(n,parked=true){
+  $("edit").close();
+  apply([[n,{parked}]],"Row "+n+(parked?" set aside.":" restored.")+" The totals have been recalculated.");
+ }
+ function edit(n){
+  entry=n;const r=report.records[n-2];$("editTitle").textContent="Row "+n;
+  $("editReason").textContent=r.problems.join(". ")||"Check the current values and save any corrections.";
+  $("original").textContent="Input record "+n+"  /  "+r.raw.map((v,i)=>state.head[i]+" “"+v+"”").join("  /  ");
+  $("related").replaceChildren();
+  if(r.peers){
+    const peers=r.peers.filter(k=>k!==n);
+    const area=element("section");
+    area.append(element("div","Also recorded under this order and line"));
+    for(const k of peers.slice(0,8)){
+      const rr=report.records[k-2];
+      const one=element("p","Row "+k+"   /   "+rr.normalized.slice(2).join("   /   "));
+      area.append(one);
+    }
+    if(peers.length>8)area.append(element("p","And "+(peers.length-8)+" more rows."));
+    if(peers.length<=8&&r.problems.length===1){
+      const keep=element("button","Keep row "+n+" and set aside "+(peers.length===1?"the other":"the others"));
+      keep.addEventListener("click",()=>{
+        $("edit").close();apply(peers.map(k=>[k,{parked:true}]),"Kept row "+n+" as shown in the table. Other copies are in Set aside.");
+      });
+      area.append(keep);
+    }
+    $("related").append(area);
+  }
+  $("editBody").replaceChildren();
+  Check.fields.forEach((k,i)=>{
+    const lab=element("label",k);const input=element("input");input.value=r.current[state.map[i]];input.maxLength=20000;input.autocomplete="off";input.spellcheck=false;
+    if(/[\r\n]/.test(r.current[state.map[i]])){const multi=element("textarea");multi.value=r.current[state.map[i]];multi.maxLength=20000;lab.append(multi);}
+    else lab.append(input);
+    $("editBody").append(lab);
+  });
+  $("edit").showModal();
+ }
+ $("editForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const values=state.data[entry-2].current.slice();
+  Array.from($("editBody").querySelectorAll("input,textarea")).forEach((field,i)=>values[state.map[i]]=field.value);
+  $("edit").close();apply([[entry,{current:values}]],"Row "+entry+" checked again. Check the updated counts above.");
+ });
+ $("editBody").oninput=()=>{const keep=$("related").querySelector("button");if(keep)keep.disabled=true;};
+ take("park",()=>park(entry));
+ take("undo",()=>{
+  const last=history.pop();if(!last)return;for(const r of last)Object.assign(state.data[r.n-2],r);
+  view=Check.inspect(state).counts.review?"review":"all";$("search").value="";page=0;update("Last decision undone.");
+ });
+ take("slips",()=>{
+  $("apply").disabled=!untouched();$("proofNote").textContent=untouched()?"Apply these three decisions together, or check the lines individually.":"To apply all three decisions together, reset the sample first.";
+  $("evidence").showModal();
+ });
+ take("apply",()=>{
+  if(!untouched())return;
+  const row=state.data[6].current.slice();row[4]="1200.00";
+  $("evidence").close();$("search").value="";page=0;view="ready";
+  apply([[5,{parked:true}],[7,{parked:true}],[8,{current:row}]],"Two lines set aside. Row 8 now matches the receipt for CHF 1,200.00.");
+ });
+ take("restart",()=>$("resetDialog").showModal());
+ take("reset",()=>{$("resetDialog").close();reset(sample(),true,"Fictional stationery shop")});
+ for(const b of document.querySelectorAll("[data-close]"))b.addEventListener("click",()=>b.closest("dialog").close());
+ $("search").addEventListener("input",()=>{page=0;draw();});
+ for(const b of document.querySelectorAll("[data-filter]"))b.addEventListener("click",()=>{view=b.dataset.filter;page=0;draw()});
+ for(const [id,delta] of [["prev",-1],["next",1]])take(id,()=>{page+=delta;draw();$("view").scrollIntoView({block:"start"})});
+ function invalidate(){
+   revision++;staged=null;$("selects").replaceChildren();$("preview").textContent=""; $("importError").textContent="";$("openFile").disabled=true;
+ }
+ function resetImport(){
+   invalidate();$("pick").value="";$("inputText").value="";$("separator").value="";
+ }
+ take("importBtn",()=>{resetImport();$("upload").showModal()});
+ $("upload").addEventListener("close",resetImport);
+ $("pick").onchange=()=>{$("inputText").value="";invalidate()};
+ $("inputText").oninput=()=>{$("pick").value="";invalidate()};
+ $("separator").onchange=invalidate;
+ take("read",async()=>{
+   invalidate();const count=revision;
+   try{
+    const file=$("pick").files[0];
+    if(file&&file.size>2000000)throw Error("Select a file under 2 MB.");
+    let text=$("inputText").value;
+    if(file){const bytes=await file.arrayBuffer();if(revision!==count)return;text=new TextDecoder("utf-8",{fatal:true}).decode(bytes);}
+    if(!text.trim())throw Error("Choose a CSV file or paste some data.");
+    if(new TextEncoder().encode(text).length>2000000)throw Error("Use up to 2 MB of UTF-8 data.");
+    const d=$("separator").value;
+    staged=Check.parse(text,d==="tab"?"\t":d);sourceName=file?.name??"Pasted order lines";
+    Check.fields.forEach((name,i)=>{
+     const lab=element("label",name),sel=element("select");sel.append(new Option("Select a column","-1"));
+     staged.head.forEach((h,j)=>sel.append(new Option(h,String(j))));sel.value=String(staged.map[i]);
+     lab.append(sel);$("selects").append(lab);
+    });
+    $("preview").textContent=staged.rows.length+" rows, "+staged.head.length+" columns";$("openFile").disabled=false;
+    $("openFile").scrollIntoView({block:"nearest"});
+   }catch(e){$("importError").textContent=e instanceof TypeError?"Check that the file contains UTF-8 text.":e.message;}
+ });
+ take("openFile",()=>{
+    if(!staged)return;
+    try{
+      const map=Array.from($("selects").querySelectorAll("select"),el=>Number(el.value));
+      const next=Check.make(staged.head,staged.rows,map);reset(next,false,sourceName);$("upload").close();
+    }catch(e){$("importError").textContent=e.message}
+ });
+ function save(name,text){
+   const blob=new Blob([text],{type:"text/csv;charset=utf-8"}),a=element("a");a.href=URL.createObjectURL(blob);a.download=name;
+   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+   $("notice").textContent="Download requested. When importing the CSV, set identifier columns to text to preserve leading zeros.";
+ }
+ take("clean",()=>{if(report.counts.ready)save("ready-orders.csv",Check.cleaned(state,report))});
+ take("log",()=>save("order-review-log.csv",Check.journal(state,report)));
+ update();
+})();
+
+</script></body></html>

@@ -1,0 +1,5 @@
+[
+  { "id": "S1", "order": "00043", "line": "01", "item": "Pencil case", "currency": "CHF", "lineCount": 1, "quantity": 1, "unitCents": 1800, "totalCents": 1800 },
+  { "id": "S2", "order": "00044", "line": "01", "item": "Sketchbook", "currency": "EUR", "lineCount": 1, "quantity": 1, "unitCents": 3200, "totalCents": 3200 },
+  { "id": "S3", "order": "00045", "line": "01", "item": "100 writing sets", "currency": "CHF", "lineCount": 1, "quantity": 100, "unitCents": 1200, "totalCents": 120000 }
+]

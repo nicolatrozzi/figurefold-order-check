@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "@knolo/box": "0.1.2",
+    "@knolo/cli": "6.2.11",
+    "@knolo/mcp": "0.2.4",
+    "@modelcontextprotocol/client": "2.6.0"
+  },
+  "name": "figurefold-order-check",
+  "version": "1.0.0",
+  "description": "Local review of repeated, conflicting and ambiguous order lines with portable Knolo evidence",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/order.test.mjs",
+    "demo": "node demo.mjs",
+    "pack": "node build.mjs",
+    "prove": "node prove.mjs"
+  },
+  "private": true
+}
